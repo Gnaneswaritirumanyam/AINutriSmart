@@ -1,0 +1,1606 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recipe Dashboard</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background-color: #f8f9fa;
+  overflow-x: hidden;
+}
+
+/* ===== MAIN CONTENT ===== */
+.main-content {
+  padding: 20px;
+  transition: margin-left 0.3s ease;
+}
+
+/* GREETING */
+.greeting-container { display:flex; justify-content:center; align-items:center; }
+.greeting-text { color: orangered; font-size:35px; font-weight:bold; }
+.greeting-text:hover{ color:whitesmoke; }
+.search-bar {
+  width: 100%;
+  max-width: 900px;
+  margin: 20px auto;
+  height: 120px;
+  background-image: url('/static/images/search.jpg');
+  background-size: cover;
+  background-position: center;
+  border-radius: 10px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* === Elegant Glass Overlay === */
+.search-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    rgba(255, 165, 0, 0.15),  /* warm orange tint */
+    rgba(255, 255, 255, 0.15) /* blends to soft white */
+  );
+  backdrop-filter: blur(2px);           /* gentle glass blur */
+  -webkit-backdrop-filter: blur(2px);
+  z-index: 0;
+  border-radius: 10px;
+}
+
+/* Keep inputs and text sharp */
+.search-bar * {
+  position: relative;
+  z-index: 1;
+}
+
+.search-bar input {
+  width:60%;
+  max-width:600px;
+  padding:12px 20px;
+  border-radius:25px;
+  border:none;
+  font-size:16px;
+  outline:none;
+}
+.search-bar button {
+  margin-left:10px;
+  background-color:#ff5722;
+  color:white;
+  border:none;
+  border-radius:25px;
+  padding:12px 20px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+
+/* SUGGESTIONS */
+.suggestions {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:10px;
+  margin-bottom:20px;
+}
+.suggestion-box {
+  background-color:#fff3e0;
+  padding:10px 15px;
+  border-radius:10px;
+  font-weight:bold;
+  font-size:14px;
+  cursor:pointer;
+  box-shadow:0px 2px 5px rgba(0,0,0,0.1);
+  white-space:nowrap;
+  transition:0.2s;
+}
+.suggestion-box:hover { background-color:#ffd180; }
+
+
+
+/* RECIPE GRID */
+.recipe-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+  padding: 25px;
+  max-width: 1300px;
+  margin: auto;
+  justify-items: center; /* ensures cards are centered within grid cells */
+}
+
+
+.recipe-card:hover {
+  transform: scale(1.05);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+
+
+/* RECIPE CARD */
+.recipe-card {
+  background-color: white;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  cursor: pointer;
+  width: 360px;
+  height: 320px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start; /* align top */
+  padding: 0; /* remove internal space */
+}
+
+/* RECIPE IMAGE */
+.recipe-card img {
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+  display: block;
+  margin: 0; /* remove any default spacing */
+  padding: 0;
+  border-bottom: none; /* ensure no border effect */
+}
+
+/* RECIPE TITLE */
+.recipe-card h5 {
+  padding: 12px;
+  text-align: center;
+  font-size: 18px;
+  background-color: #ff5722;
+  color: #fff;
+  border-radius: 0 0 15px 15px;
+  margin: 0;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* ===== Tablet ===== */
+@media (max-width: 992px) {
+
+  .recipe-grid{
+    grid-template-columns: repeat(2, 1fr);
+    gap:18px;
+    padding:15px;
+  }
+
+  .recipe-card{
+    width:100%;
+    max-width:320px;
+    height:270px;
+  }
+
+  .recipe-card img{
+    height:210px;
+  }
+}
+
+/* ===== Mobile ===== */
+@media (max-width: 600px) {
+
+  .recipe-grid{
+    grid-template-columns: repeat(2, 1fr);
+    gap:12px;
+    padding:10px;
+  }
+
+  .recipe-card{
+    width:100%;
+    height:220px;
+    border-radius:12px;
+  }
+
+  .recipe-card img{
+    height:170px;
+  }
+
+  .recipe-card h5{
+    font-size:14px;
+    height:50px;
+    padding:8px;
+  }
+}
+
+/* Live Suggestions Dropdown */
+.suggestions-box {
+  position: absolute;
+  width: 60%;
+  max-width: 600px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  margin-top: 5px;
+  overflow: hidden;
+  z-index: 9999;
+  display: none;
+}
+
+.suggestions-box div {
+  padding: 10px 15px;
+  cursor: pointer;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.suggestions-box div:hover {
+  background: #ffe0b2;
+}
+
+
+#live-suggestions {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60%;
+  max-width: 600px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  max-height: 250px;
+  overflow-y: auto;
+  display: none;
+  z-index: 1000;
+}
+#live-suggestions div {
+  padding: 8px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid #eee;
+  font-weight: 500;
+}
+#live-suggestions div:hover {
+  background-color: #ffd180;
+}
+
+/* Desktop Logo */
+.logo-img{
+  height:90px;
+
+  display:block;
+  object-fit:contain;
+
+  filter:drop-shadow(0 0 5px rgba(255,255,255,0.4));
+}
+
+/* ===== Mobile Responsiveness ===== */
+@media (max-width: 992px) {
+    #live-suggestions {
+        width: 90%; /* take most of the mobile width */
+        left: 50%;
+        transform: translateX(-50%);
+    }
+}
+
+@media (max-width: 576px) {
+    #live-suggestions {
+        width: 95%; /* almost full width on very small devices */
+    }
+}
+
+/* ===== FIXED Suggestions Carousel ===== */
+.suggestions-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 1200px;
+  margin: 20px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow:hidden;
+}
+
+.suggestions-scroll {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  padding: 10px 50px; /* leave space for buttons */
+  -webkit-overflow-scrolling: touch;
+  width: 100%;
+  box-sizing: border-box;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+}
+
+.suggestions-scroll::-webkit-scrollbar { display: none; }
+.suggestions-scroll { scrollbar-width: none; }
+
+
+.suggestions-box {
+  position: absolute;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  display: none;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.suggestion-item {
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.suggestion-item:hover {
+  background: #ffebee;
+}
+
+/* Circular arrow buttons */
+.scroll-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #ff5722;
+  color: white;
+  border: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 24px;
+  cursor: pointer;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  opacity: 0.9;
+}
+
+/* Always visible on desktop, hide only when not needed via JS */
+#scrollLeft { left: 5px; }
+#scrollRight { right: 5px; }
+
+@media (max-width: 768px) {
+  .scroll-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 18px;
+  }
+}
+
+
+
+/* ===== Glowing White Headings ===== */
+.glowing-text {
+  color: #fff;
+  text-shadow: 0 0 10px #ffffffb3, 0 0 20px #ffffff80;
+  animation: glow 2s infinite alternate;
+}
+@keyframes glow {
+  from { text-shadow: 0 0 10px #ffffff80; }
+  to { text-shadow: 0 0 20px #fff, 0 0 30px #f8f9fa; }
+}
+
+/* ===== Section Layout Adjustments ===== */
+.about-content {
+  position: relative;
+  z-index: 2;
+  padding-left: 80px;
+  padding-right: 80px;
+}
+
+/* ===== Chef Side Images (moved to top corners) ===== */
+.chef-image {
+  position: absolute;
+  top: 30; /* fixed unit */
+  width: 200px;
+  height: auto;
+  opacity: 0.25;
+  z-index: 1;
+  filter: brightness(1.6);
+  animation: float 6s ease-in-out infinite;
+}
+
+.chef-image.left {
+  left: -20px;
+}
+
+.chef-image.right {
+  right: -30px;
+}
+
+/* ===== Smooth Floating Animation ===== */
+@keyframes float {
+  0% { transform: translateY(-20px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(-20px); }
+}
+/* --- Tablets (≤992px) --- */
+@media (max-width: 992px) {
+  .about-content {
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+  .chef-image {
+    width: 160px;
+    opacity: 0.3;
+  }
+}
+
+/* --- Mobile (≤768px) --- */
+@media (max-width: 768px) {
+  .about-content {
+    padding: 0 20px;
+    text-align: center;
+  }
+
+  .about-content .row {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .chef-image {
+    width: 120px;
+    top: 10px;
+    z-index:1;
+    opacity:0.12;
+  }
+
+  .chef-image.left {
+    left: -60px;
+  }
+
+  .chef-image.right {
+    right: -60px;
+  }
+}
+
+/* --- Extra small screens (≤480px) --- */
+@media (max-width: 480px) {
+  .about-content {
+    padding: 0 15px;
+  }
+
+  .chef-image {
+    display: none; /* Hide on tiny screens */
+  }
+}
+
+
+
+/* ===== Fade-in Animation on Scroll ===== */
+.fade-in-on-scroll {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: all 0.8s ease-in-out;
+}
+.fade-in-on-scroll.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+/* ===== Navbar: Simple Transparent ===== */
+
+.navbar {
+  position: relative; /* instead of fixed */
+  top: 0;
+  width: 100%;
+  background: transparent !important;
+  padding: 15px 0;
+  z-index: 1050;
+}
+
+/* Navbar Links */
+.navbar-brand {
+  color: white !important;
+  font-family: 'Poppins', sans-serif;
+}
+.navbar-nav .nav-link{
+    background:#ff5722;
+    color:white !important;
+
+    /* BETTER SPACING */
+    padding:10px 5px;
+
+    border-radius:25px;
+
+    font-size:18px;
+    font-weight:600;
+
+    transition:0.3s ease;
+
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+
+    min-width:110px;
+}
+
+/* Hover */
+.navbar-nav .nav-link:hover{
+    background:#e64a19;
+    color:white !important;
+    transform:translateY(-2px);
+}
+/* Logout button */
+.logout-btn{
+    background:white;
+    color:#ff5722;
+    border:none;
+    padding:10px 22px;
+    border-radius:30px;
+    font-size:16px;
+    font-weight:700;
+    cursor:pointer;
+    transition:0.3s ease;
+    box-shadow:0 4px 12px rgba(0,0,0,0.15);
+}
+
+.logout-btn:hover{
+    background:#ff5722;
+    color:white;
+    transform:translateY(-2px) scale(1.03);
+    box-shadow:0 6px 18px rgba(255,87,34,0.35);
+}
+
+/* Mobile menu background */
+.mobile-link{
+    background:#ff5722;
+    color:white !important;
+
+    padding:10px 16px;
+    border-radius:25px;
+
+    display:inline-block;
+    transition:0.3s ease;
+}
+
+.mobile-link:hover{
+    background:#e64a19;
+    transform:translateY(-2px);
+}
+/* ===== PERFECT MOBILE NAVBAR ===== */
+@media (max-width:768px){
+
+  /* Navbar */
+  .navbar{
+    position:relative;
+    width:100%;
+    padding-top:95px !important; /* space for logo */
+    padding-bottom:15px;
+  }
+
+  /* Container */
+  .navbar .container-fluid{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    width:100%;
+    padding:0 10px;
+  }
+
+  /* ===== LOGO TOP CENTER ===== */
+  .navbar-brand{
+    position:absolute !important;
+
+    left:50%;
+
+    transform:translateX(-50%) !important;
+
+    margin:0 !important;
+    padding:0 !important;
+
+    z-index:9999;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+  }
+
+  /* Logo */
+  .logo-img{
+    height:65px !important;
+    width:auto;
+    object-fit:contain;
+    display:block;
+  }
+
+  /* ===== NAVBAR BUTTON AREA ===== */
+  .navbar-collapse{
+    display:block !important;
+
+    width:100%;
+
+    margin-top:60px !important; /* PUSH BUTTONS BELOW LOGO */
+
+    overflow-x:auto;
+    overflow-y:hidden;
+
+    white-space:nowrap;
+
+    scrollbar-width:none;
+
+    -webkit-overflow-scrolling:touch;
+  }
+
+  .navbar-collapse::-webkit-scrollbar{
+    display:none;
+  }
+
+  /* Nav row */
+  .navbar-nav{
+    display:flex !important;
+
+    flex-direction:row !important;
+    flex-wrap:nowrap !important;
+
+    align-items:center;
+    justify-content:flex-start;
+
+    gap:12px;
+
+    width:max-content;
+
+    padding:10px 10px;
+  }
+
+  .navbar-nav .nav-item{
+    flex:0 0 auto;
+  }
+
+  /* Buttons */
+  .navbar-nav .nav-link{
+    padding:8px 16px !important;
+
+    font-size:13px !important;
+
+    border-radius:20px;
+
+    white-space:nowrap;
+
+    min-width:auto;
+  }
+
+  /* Logout button */
+  .logout-btn{
+    padding:8px 16px !important;
+    font-size:13px !important;
+    white-space:nowrap;
+  }
+}
+#bg-image {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 120vh;
+  object-fit: cover;
+  z-index: -1;
+  transform: translateY(-10%);
+  background-attachment: fixed;
+}
+
+/* ===== Floating AI Icon ===== */
+#ai-icon {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.4s ease;
+  opacity: 0;
+  transform: scale(0.8);
+  z-index: 9999;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+/* When visible */
+#ai-icon.show {
+  opacity: 1;
+  transform: scale(1);
+  animation: pulse 3s infinite ease-in-out;  /* 👈 Gentle breathing effect */
+}
+
+/* Hover effect */
+#ai-icon:hover {
+  transform: scale(1.15);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+/* Pulse animation */
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  }
+  50% {
+    transform: scale(1.1);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* Mobile size adjustment */
+@media (max-width: 600px) {
+  #ai-icon {
+    width: 60px;
+    height: 60px;
+    bottom: 20px;
+    right: 20px;
+  }
+}
+#show-more-btn:hover{
+  background:#e64a19;
+  transform:scale(1.05);
+}
+
+
+/* Scanner Button */
+#scanner-btn{
+    width:55px;
+    height:55px;
+    border:none;
+    border-radius:50%;
+    background:white;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    transition:0.3s ease;
+    box-shadow:0 4px 10px rgba(0,0,0,0.2);
+}
+
+#scanner-btn:hover{
+    transform:scale(1.08);
+}
+
+/* Camera Image */
+#scanner-btn img{
+    width:28px;
+    height:28px;
+    object-fit:contain;
+}
+  /* Background video */
+  .bg-video {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    z-index: -1;
+  }
+</style>
+</head>
+<body>
+<!-- Background Image -->
+<video autoplay muted loop playsinline class="bg-video">
+  <source src="/static/images/bg6.mp4" type="video/mp4">
+</video>
+<!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- 🔸 Modern Top Navbar -->
+<nav class="navbar navbar-expand-lg py-2">
+  <div class="container-fluid px-4">
+
+    <!-- Logo -->
+    <a class="navbar-brand d-flex align-items-center" href="#">
+      <img src="static/images/logo.png" alt="NutriSmart Logo" class="logo-img">
+    </a>
+
+
+    <!-- Navbar Links -->
+    <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+
+      <ul class="navbar-nav align-items-center gap-lg-3">
+
+        <li class="nav-item">
+          <a class="nav-link text-white fw-semibold" href="/dashboard">
+            <i class="fa-solid fa-house me-2"></i>
+            Home
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-white fw-semibold" href="/budget">
+            <i class="fa-solid fa-heart-pulse me-2"></i>
+            Nutriplans
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-white fw-semibold" href="/cuisine">
+            <i class="fa-solid fa-utensils me-2"></i>
+            Cuisine
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link text-white fw-semibold" href="/reviews">
+            <i class="fa-solid fa-star me-2"></i>
+            Reviews
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link text-white fw-semibold" href="/profile">
+            <i class="fa-solid fa-user me-2"></i>
+            Profile
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link text-white fw-semibold" href="#about-section">
+            <i class="fa-solid fa-circle-info me-2"></i>
+            About
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <button class="logout-btn">
+            <i class="fa-solid fa-right-from-bracket me-2"></i>
+            Logout
+          </button>
+        </li>
+
+      </ul>
+
+    </div>
+  </div>
+</nav>
+
+<div class="main-content" id="mainContent">
+  <div class="greeting-container"><h2 id="greeting" class="greeting-text"></h2></div>
+  <div class="search-bar" style="position: relative;">
+  <input type="text" id="ingredient-input" placeholder="Enter ingredients (e.g. rice, chicken)">
+  <button id="search-btn">Search</button>
+  <!-- Scanner Camera Icon -->
+    <button id="scanner-btn" onclick="goToScanner()">
+      <img src="static/images/camera.png" alt="Scanner">
+    </button>
+  <div id="live-suggestions" class="suggestions-box"></div>
+</div>
+
+  <div class="suggestions-wrapper">
+  <button id="scrollLeft" class="scroll-btn" aria-label="Scroll left">‹</button>
+  <div id="suggestions-scroll" class="suggestions-scroll">
+    <div class="suggestion-box">Chicken</div>
+    <div class="suggestion-box">Paneer</div>
+    <div class="suggestion-box">Fish</div>
+    <div class="suggestion-box">Dal</div>
+    <div class="suggestion-box">Rice</div>
+    <div class="suggestion-box">Eggs</div>
+    <div class="suggestion-box">Butter</div>
+    <div class="suggestion-box">Curd</div>
+    <div class="suggestion-box">Tomato</div>
+    <div class="suggestion-box">Corn</div>
+    <div class="suggestion-box">Prawn</div>
+    <div class="suggestion-box">Vegetables</div>
+     <div class="suggestion-box">moong dal</div>
+    <div class="suggestion-box">noodles</div>
+     <div class="suggestion-box">Mint(pudina)</div>
+    <div class="suggestion-box">sorral(gongura)</div>
+      <div class="suggestion-box">salads</div>
+    <div class="suggestion-box">jaggary</div>
+  </div>
+  <button id="scrollRight" class="scroll-btn" aria-label="Scroll right">›</button>
+</div>
+<!-- Results Header -->
+<div id="results-header" style="
+  max-width:1300px;
+  margin:20px auto 10px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:0 20px;
+  color:white;
+  font-weight:bold;
+  font-size:18px;
+">
+  <span id="results-count"></span>
+
+  <button id="show-more-btn" style="
+  display:none;
+  background:#ff5722;
+  color:white;
+  border:none;
+  padding:12px 24px;
+  border-radius:30px;
+  cursor:pointer;
+  font-weight:bold;
+  font-size:16px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.25);
+  transition:0.3s;
+">
+
+    More →
+  </button>
+</div>
+  <div class="recipe-grid" id="suggestions-container">
+
+     <div class="recipe-card" data-name="whole wheat crepe recipe wiWhole_Wheat_Crepe_Recipe_With_Herbed_Vegetables.jpgth herbed vegetables">
+      <img src="/static/images/herbal.avif" alt="Whole Wheat Crepe with Herbed Vegetables">
+      <h5>Whole Wheat Crepe with Herbed Vegetables</h5>
+  </div>
+  <div class="recipe-card" data-name="chinese darsaan recipe with ice cream">
+      <img src="/static/images/chinese_icecream.avif" alt="Chinese Darsaan Ice Cream">
+      <h5>Chinese Darsaan IceCream</h5>
+  </div>
+   <div class="recipe-card" data-name="chettinad style chicken roast recipe">
+      <img src="/static/images/chettinad.avif" alt="Chettinad Chicken Roast">
+      <h5>Chettinad Chicken Roast</h5>
+  </div>
+
+  <div class="recipe-card" data-name="vegan chickpea omelette recipe (spiced chickpea flour pancakes)">
+      <img src="/static/images/vegan.avif" alt="chickpea omelette">
+      <h5>Vegan Chickpea Omelette</h5>
+  </div>
+  <div class="recipe-card" data-name="spicy seafood stew casserole with tomatoes and lime recipe">
+      <img src="/static/images/seafood.avif" alt="Spicy seafood">
+      <h5>Spicy Seafood Stew</h5>
+  </div>
+  <div class="recipe-card" data-name="chanar dal recipe - bengali steel paneer & potato gravy">
+      <img src="/static/images/dal.avif" alt="chanar dal">
+      <h5>Chanar Dal </h5>
+  </div>
+</div>
+</div>
+
+<!-- Add this at the end of <body> -->
+<div id="sessionExpiredModal" style="
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.6);
+    backdrop-filter:blur(2px);
+    z-index:9999;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    text-align:center;
+    color:#fff;
+">
+    <div style="
+        background:#ff5722;
+        padding:30px 50px;
+        border-radius:10px;
+        font-size:20px;
+    ">
+        <p>Your session has expired. Please login again.</p>
+        <button id="sessionExpiredLoginBtn" style="
+            margin-top:20px;
+            padding:10px 20px;
+            font-size:16px;
+            border:none;
+            border-radius:6px;
+            cursor:pointer;
+            background:#fff;
+            color:#ff5722;
+            font-weight:bold;
+        ">Login</button>
+    </div>
+</div>
+<!-- ===== ABOUT SECTION ===== -->
+<section id="about-section" class="container-fluid py-5 position-relative" style="background-color:black; overflow:hidden; color:white;">
+
+  <!-- Decorative Chef Images -->
+  <img src="static/images/boy.jpg" alt="Chef Left" class="chef-image left fade-in-on-scroll">
+  <img src="static/images/girl.jpg" alt="Chef Right" class="chef-image right fade-in-on-scroll">
+
+  <!-- About Content -->
+  <div class="container position-relative fade-in-on-scroll about-content">
+    <div class="row g-4 align-items-start">
+
+      <!-- Owner Profile -->
+      <div class="col-lg-4 text-center">
+        <img src="static/images/owner.jpg" alt="Owner" class="rounded-circle mb-3 shadow-lg"
+             style="width:150px; height:150px; object-fit:cover; border:3px solid #fff;">
+        <h4 class="fw-bold glowing-text">Gnaneswari Tirumanyam</h4>
+        <p class="mb-1"><i class="bi bi-envelope"></i> gnaneswari@example.com</p>
+        <p class="mb-1"><i class="bi bi-telephone"></i> +91 98765 43210</p>
+        <p class="mb-3"><i class="bi bi-geo-alt"></i> Tirupathi, India</p>
+
+        <div class="d-flex justify-content-center gap-4 fs-4">
+          <a class="text-white">🅾</a>
+          <a class="text-white"> ⓕ</a>
+          <a  class="text-white"> ▶️</a>
+        </div>
+      </div>
+
+      <!-- About Website -->
+      <div class="col-lg-4">
+        <h4 class="fw-bold mb-3 text-center text-lg-start glowing-text">🍴 About This Website</h4>
+        <p class="text-light">
+          Welcome to <strong>NutriSmart</strong> — your all-in-one destination for discovering, sharing, 
+          and creating recipes that connect people through taste. From local delicacies to global cuisines, 
+          this platform celebrates the art of cooking in every form.
+        </p>
+        <p class="text-light">
+          Designed with simplicity, speed, and inspiration in mind — NutriSmart helps you search, 
+          save, and explore recipes effortlessly. Every feature is built to make your cooking experience 
+          smarter and more joyful.
+        </p>
+      </div>
+
+      <!-- Motivation & Experience -->
+      <div class="col-lg-4">
+        <h4 class="fw-bold mb-3 text-center text-lg-start glowing-text">💡 Motivation & Experience</h4>
+        <p class="text-light">
+          Cooking has always been my creative escape — a way to combine passion, precision, and discovery. 
+          With each experiment, I learned how food tells stories and connects hearts.
+        </p>
+        <p class="text-light">
+          Through my experience in full-stack web development and UI design, I wanted to build 
+          something more than a recipe app — a culinary companion that inspires people to cook, 
+          learn, and share. NutriSmart is that dream realized.
+        </p>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="text-center mt-5 pt-4 border-top border-light">
+      <p class="text-secondary mb-0">
+        © 2025 <strong>NutriSmart</strong> — Crafted with ❤️ by Gnaneswari Tirumanyam
+      </p>
+    </div>
+  </div>
+</section>
+<script>
+// ===== Helper: Capitalize words =====
+function capitalizeWords(str) {
+    return str.replace(/_/g, ' ')
+              .toLowerCase()
+              .replace(/\b\w/g, c => c.toUpperCase());
+}
+// ===== Logout Function =====
+document.addEventListener("DOMContentLoaded", () => {
+  const logoutButtons = document.querySelectorAll(".logout-btn");
+
+  if (logoutButtons.length === 0) {
+    console.warn("Logout button not found!");
+    return;
+  }
+
+  logoutButtons.forEach(btn => {
+    btn.addEventListener("click", async () => {
+      try {
+        await fetch("/logout", { method: "POST", credentials: "include" });
+        localStorage.removeItem("user_name");
+        window.location.href = "/static/login.html";
+      } catch (err) {
+        console.error("Logout failed:", err);
+      }
+    });
+  });
+});
+
+
+
+// ===== DASHBOARD USER CHECK & AUTO-LOGOUT =====
+async function checkUserSession() {
+  try {
+    const res = await fetch("/api/dashboard", { credentials: "include" }); // use dashboard API
+    if (!res.ok) throw new Error("Not authenticated");
+
+    const data = await res.json();
+    const userName = data.user?.name || data.name || data.email?.split("@")[0] || "Guest";
+
+    // Update greeting
+    document.getElementById("greeting").innerText = `Hello, ${userName}!`;
+
+    // Store locally for other scripts
+    localStorage.setItem("user_name", userName);
+  } catch (err) {
+    console.warn("Session invalid or expired:", err);
+    localStorage.removeItem("user_name");
+    window.location.href = "/static/login.html"; // redirect if no valid session
+  }
+}
+
+// Call on page load
+checkUserSession();
+
+// ===== Make initial cards clickable & capitalize names =====
+document.querySelectorAll('.recipe-card').forEach(card => {
+  const titleElem = card.querySelector('h5');
+  titleElem.innerText = capitalizeWords(titleElem.innerText);
+
+  card.addEventListener('click', () => {
+    const recipeName = encodeURIComponent(card.dataset.name);
+    window.location.href = `/static/recipe.html?name=${recipeName}`;
+  });
+});
+
+
+document.addEventListener('DOMContentLoaded', () => {
+  const scrollContainer = document.getElementById("suggestions-scroll");
+  const scrollLeftBtn = document.getElementById("scrollLeft");
+  const scrollRightBtn = document.getElementById("scrollRight");
+
+  if (!scrollContainer || !scrollLeftBtn || !scrollRightBtn) return;
+
+  const scrollAmount = 250;
+
+  // Scroll buttons
+  scrollLeftBtn.addEventListener("click", () => {
+    scrollContainer.scrollBy({ left: -scrollAmount, behavior: "smooth" });
+  });
+
+  scrollRightBtn.addEventListener("click", () => {
+    scrollContainer.scrollBy({ left: scrollAmount, behavior: "smooth" });
+  });
+
+  // Update visibility of buttons
+  function updateScrollButtons() {
+    const maxScroll = scrollContainer.scrollWidth - scrollContainer.clientWidth;
+    scrollLeftBtn.style.display = scrollContainer.scrollLeft <= 0 ? "none" : "flex";
+    scrollRightBtn.style.display =
+      scrollContainer.scrollLeft >= maxScroll - 5 ? "none" : "flex";
+  }
+
+  // Run on scroll & resize
+  scrollContainer.addEventListener("scroll", updateScrollButtons);
+  window.addEventListener("resize", updateScrollButtons);
+
+  // Initial check
+  updateScrollButtons();
+});
+
+
+document.addEventListener("DOMContentLoaded", function() {
+  const fadeEls = document.querySelectorAll(".fade-in-on-scroll");
+
+  const appearOptions = {
+    threshold: 0.1, // start fading in when 10% visible
+  };
+
+  const appearOnScroll = new IntersectionObserver(function(entries) {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("visible");
+      } else {
+        entry.target.classList.remove("visible"); // Remove when scrolled out
+      }
+    });
+  }, appearOptions);
+
+  fadeEls.forEach(el => appearOnScroll.observe(el));
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  const logoutButtons = document.querySelectorAll(".logout-btn");
+
+  if (logoutButtons.length === 0) {
+    console.warn("Logout button not found!");
+    return;
+  }
+
+  logoutButtons.forEach(btn => {
+    btn.addEventListener("click", async (e) => {
+      e.preventDefault();
+      console.log("Logout clicked");
+
+      try {
+        const res = await fetch("/api/logout", {
+          method: "POST",
+          credentials: "include"
+        });
+
+        if (!res.ok) throw new Error(`Server returned ${res.status}`);
+
+        const data = await res.json();
+        console.log("Logout response:", data);
+
+        // Clear browser state
+        localStorage.removeItem("user_name");
+        document.cookie = "access_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
+
+        // Redirect
+        window.location.href = "/static/login.html";
+      } catch (err) {
+        console.error("Logout failed:", err);
+        alert("Error logging out. Try again.");
+      }
+    });
+  });
+});
+
+
+
+// Decode JWT payload
+function parseJwt(token) {
+    try {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(atob(base64).split('').map(c =>
+            '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
+        ).join(''));
+        return JSON.parse(jsonPayload);
+    } catch(e) { return null; }
+}
+
+// Show session expired modal
+function showSessionExpiredModal() {
+    const modal = document.getElementById('sessionExpiredModal');
+    modal.style.display = 'flex';
+    disableDashboardInteractions();
+    document.getElementById('sessionExpiredLoginBtn').addEventListener('click', () => {
+        localStorage.removeItem("user_name");
+        document.cookie = "access_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+        window.location.href = "/static/login.html";
+    });
+}
+
+// Check JWT in real-time
+function startSessionTimer() {
+    const tokenCookie = document.cookie.split('; ').find(row => row.startsWith('access_token='));
+    if (!tokenCookie) return;
+
+    const token = tokenCookie.split('=')[1];
+    const payload = parseJwt(token);
+    if (!payload || !payload.exp) return;
+
+    const expiryTime = payload.exp * 1000;
+    const now = Date.now();
+    const timeout = expiryTime - now;
+
+    if (timeout <= 0) {
+        showSessionExpiredModal();
+    } else {
+        setTimeout(showSessionExpiredModal, timeout);
+    }
+}
+startSessionTimer();
+
+function disableDashboardInteractions() {
+    // Disable buttons, inputs, cards, sidebar links
+    document.querySelectorAll('button, input, .recipe-card, .navbar a, .search-bar, #ingredient-input').forEach(el => {
+        el.disabled = true;
+        el.style.pointerEvents = 'none';
+        el.style.opacity = 0.5;
+    });
+    if (recipeGrid) recipeGrid.style.pointerEvents = 'none';
+}
+
+// ===== Search button logic =====
+document.getElementById("search-btn").addEventListener("click", async () => {
+  const input = document.getElementById("ingredient-input").value.trim();
+  if (!input) return;
+  const ingredients = input.split(",").map(i => i.trim()).filter(i => i);
+  
+  try {
+    const response = await fetch("/suggest_recipes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ingredients })
+    });
+    const data = await response.json();
+    const container = document.getElementById("suggestions-container");
+    container.innerHTML = "";
+
+    if (data.suggested_recipes && data.suggested_recipes.length > 0) {
+      data.suggested_recipes.forEach(r => {
+        const card = document.createElement("div");
+        card.classList.add("recipe-card");
+        card.dataset.name = r.TranslatedRecipeName;
+        card.innerHTML = `
+          <img src="${r.image}" alt="${r.TranslatedRecipeName}">
+          <h5>${capitalizeWords(r.TranslatedRecipeName)}</h5>
+        `;
+        card.addEventListener("click", () => {
+          const recipeName = encodeURIComponent(r.TranslatedRecipeName);
+          window.location.href = `/static/recipe.html?name=${recipeName}`;
+        });
+        container.appendChild(card);
+      });
+    } else {
+      container.innerHTML = "<p style='text-align:center;'></p>";
+    }
+  } catch (err) {
+    console.error("Search error:", err);
+  }
+});
+
+
+// ===== References =====
+let currentRecipes = [];
+let visibleCount = 9;
+let recipeCards = [];
+let allIngredients = [];
+let typingTimer;
+
+const typingDelay = 300;
+
+const input = document.getElementById("ingredient-input");
+const suggestionsBox = document.getElementById("live-suggestions");
+const recipeGrid = document.getElementById("suggestions-container");
+
+// ===== Load recipes =====
+async function loadRecipes() {
+  try {
+    const res = await fetch("/static/final_data_updated.recipes.json");
+    recipeCards = await res.json();
+
+    console.log("✅ Loaded recipes:", recipeCards.length);
+
+  } catch (err) {
+    console.error("❌ Failed to load recipes:", err);
+  }
+}
+
+// ===== Load ingredients =====
+async function loadIngredients() {
+  try {
+    const res = await fetch("/static/ingredients.json");
+    const data = await res.json();
+
+    allIngredients = data.main_ingredients || [];
+
+    console.log("✅ Loaded ingredients:", allIngredients.length);
+
+  } catch (err) {
+    console.error("❌ Failed to load ingredients:", err);
+  }
+}
+
+// ===== Initialize =====
+Promise.all([
+  loadRecipes(),
+  loadIngredients()
+]);
+
+// ===== Input Suggestions =====
+input.addEventListener("input", () => {
+
+  clearTimeout(typingTimer);
+
+  const query = input.value
+    .trim()
+    .split(",")
+    .pop()
+    .trim();
+
+  if (query.length < 1) {
+    suggestionsBox.style.display = "none";
+    return;
+  }
+
+  typingTimer = setTimeout(() => {
+
+    const matches = allIngredients
+      .filter(ingredient =>
+        ingredient.toLowerCase().includes(query.toLowerCase())
+      )
+      .slice(0, 20);
+
+    showIngredientSuggestions(matches);
+
+  }, typingDelay);
+});
+
+// ===== Show Ingredient Suggestions =====
+function showIngredientSuggestions(matches) {
+
+  suggestionsBox.innerHTML = "";
+
+  if (matches.length === 0) {
+    suggestionsBox.style.display = "none";
+    return;
+  }
+
+  matches.forEach(match => {
+
+    const div = document.createElement("div");
+
+    div.textContent = match;
+    div.classList.add("suggestion-item");
+
+    div.addEventListener("click", () => {
+
+      let currentInput = input.value.trim();
+
+      let ingredients = currentInput
+        .split(",")
+        .map(i => i.trim())
+        .filter(i => i);
+
+      ingredients[ingredients.length - 1] = match;
+
+      input.value = ingredients.join(", ") + ", ";
+
+      suggestionsBox.style.display = "none";
+    });
+
+    suggestionsBox.appendChild(div);
+  });
+
+  suggestionsBox.style.display = "block";
+}
+
+// ===== Hide Suggestions on Outside Click =====
+document.addEventListener("click", (e) => {
+
+  if (!e.target.closest(".search-bar")) {
+    suggestionsBox.style.display = "none";
+  }
+});
+
+// ===== Capitalize Helper =====
+function capitalizeWords(str) {
+
+  return str
+    .replace(/_/g, " ")
+    .toLowerCase()
+    .replace(/\b\w/g, c => c.toUpperCase());
+}
+
+// ===== Search Button =====
+document.getElementById("search-btn")
+.addEventListener("click", () => {
+
+  const ingredients = input.value
+    .split(",")
+    .map(i => i.trim())
+    .filter(i => i);
+
+  if (!ingredients.length) return;
+
+  visibleCount = 9;
+
+  updateRecipeGrid(ingredients);
+});
+
+// ===== Update Recipe Grid =====
+function updateRecipeGrid(ingredients) {
+
+  const normalizedIngredients = ingredients.map(i =>
+    i.toLowerCase()
+  );
+
+  const filteredRecipes = recipeCards.filter(recipe => {
+
+    const recipeIngredients = (recipe.ingredients || [])
+      .map(i => i.toLowerCase());
+
+    return normalizedIngredients.every(ing =>
+      recipeIngredients.some(recipeIng =>
+        recipeIng.includes(ing)
+      )
+    );
+  });
+
+  renderRecipes(filteredRecipes);
+}
+
+// ===== Show More Button =====
+document.getElementById("show-more-btn")
+.addEventListener("click", () => {
+
+  visibleCount += 9;
+
+  renderRecipes(currentRecipes);
+
+  if (visibleCount >= currentRecipes.length) {
+    document.getElementById("show-more-btn").style.display = "none";
+  }
+});
+
+// ===== Render Recipes =====
+function renderRecipes(recipes) {
+
+  currentRecipes = recipes;
+
+  recipeGrid.innerHTML = "";
+
+  const resultsCount =
+    document.getElementById("results-count");
+
+  const showMoreBtn =
+    document.getElementById("show-more-btn");
+
+  if (!recipes.length) {
+
+    recipeGrid.innerHTML = `
+      <p style="padding:12px; color:white; font-size:18px;">
+        No matching recipes found.
+      </p>
+    `;
+
+    resultsCount.innerText = "";
+
+    showMoreBtn.style.display = "none";
+
+    return;
+  }
+
+  // ===== Show first recipes =====
+  const visibleRecipes = recipes.slice(0, visibleCount);
+
+  // ===== Result count =====
+  resultsCount.innerText =
+    `Showing ${visibleRecipes.length} of ${recipes.length} recipes`;
+
+  // ===== Create recipe cards =====
+  visibleRecipes.forEach(recipe => {
+
+    const card = document.createElement("div");
+
+    card.classList.add("recipe-card");
+
+    card.innerHTML = `
+      <img 
+        src="${recipe.image || '/static/images/default.jpg'}"
+        alt="${recipe.title || 'Recipe'}"
+      >
+
+      <h5>
+        ${capitalizeWords(recipe.title || "Untitled Recipe")}
+      </h5>
+    `;
+
+    // ===== Open Recipe =====
+    card.addEventListener("click", () => {
+
+      const recipeName =
+        encodeURIComponent(recipe.title);
+
+      window.location.href =
+        `/static/recipe.html?name=${recipeName}`;
+    });
+
+    recipeGrid.appendChild(card);
+  });
+
+  // ===== Show / Hide More Button =====
+  if (recipes.length > visibleCount) {
+    showMoreBtn.style.display = "inline-block";
+  } else {
+    showMoreBtn.style.display = "none";
+  }
+}
+
+</script>
+
+<!-- ===== Floating AI Icon ===== -->
+<img id="ai-icon" src="/static/images/ai.png" alt="AI Assistant">
+
+<script>
+
+// ===== Floating AI Icon =====
+const aiIcon = document.getElementById("ai-icon");
+
+// ===== Show icon after page load =====
+window.addEventListener("load", () => {
+
+  aiIcon.classList.add("show");
+});
+
+// ===== Navigate to AI Page =====
+aiIcon.addEventListener("click", () => {
+
+  aiIcon.style.transform = "scale(1.2)";
+  aiIcon.style.transition = "transform 0.3s ease";
+
+  setTimeout(() => {
+
+    window.location.href = "/ai";
+
+  }, 300);
+});
+
+
+function goToScanner() {
+    window.location.href = "/scan";
+}
+</script>
+</body>
+</html>
+
